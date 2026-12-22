@@ -775,6 +775,48 @@ details.how p{margin:4px 0 0;font-size:12.8px;line-height:1.45;color:var(--muted
 .p30c span{background:var(--surface2);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:600}
 .p30c span.try{background:rgba(110,240,176,.10);box-shadow:inset 0 0 0 1px rgba(110,240,176,.35)}
 .cvitem .tktip{grid-column:1/-1;color:var(--ink);opacity:.85;line-height:1.35}
+
+/* ---- Mikro-Animationen (FX) ---- */
+.seg{position:relative;isolation:isolate}
+.seg>.segpill{position:absolute;z-index:0;border-radius:9px;background:var(--surface3);pointer-events:none;opacity:0}
+.seg.fxp>button{position:relative;z-index:1}
+.seg.fxp>button.on{background:transparent}
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn.fxload{opacity:1!important}
+.btn.fxload::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.22);transform-origin:left;transform:scaleX(.04)}
+.btn.fxdone{background:var(--pro)!important;color:#08130b!important}
+button.btn.danger,#gCancel,#pClear{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.btn.fxhold::after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,69,58,.38);transform-origin:left;transform:scaleX(0)}
+.btn.fxhold.holding::after{transform:scaleX(1);transition:transform 1.1s linear}
+.btn.fxhold.held{background:var(--over)!important;color:#fff!important}
+.sk{display:grid;gap:8px;margin-top:8px}
+.sk i{display:block;height:54px;border-radius:16px;background:linear-gradient(90deg,var(--surface2) 0%,var(--surface3) 45%,var(--surface2) 90%);background-size:220% 100%}
+.sk.card i{height:96px}
+.sk i:nth-child(2){opacity:.75}.sk i:nth-child(3){opacity:.5}
+.glass{position:relative;overflow:hidden}
+.glass.fxw.full{background:rgba(10,132,255,.16)}
+.glass>.gw{position:absolute;left:0;right:0;bottom:0;height:100%;background:var(--water);transform:translate3d(0,101%,0);pointer-events:none}
+.glass.full>.gw{transform:none}
+.glass>.gw::after{content:"";position:absolute;left:0;width:200%;height:7px;bottom:100%;opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q5 0 10 4 T20 4 T30 4 T40 4 V8 H0Z' fill='%230A84FF'/%3E%3C/svg%3E") repeat-x;background-size:50% 100%}
+@media (prefers-reduced-motion:no-preference){
+  .seg>.segpill.go{transition:left .32s cubic-bezier(.3,1.25,.5,1),width .32s cubic-bezier(.3,1.25,.5,1),top .32s,height .32s}
+  .btn.fxload::before{animation:fxprog 9s cubic-bezier(.1,.7,.2,1) forwards}
+  .btn.fxdone{animation:fxpop .45s cubic-bezier(.3,1.6,.5,1)}
+  .sk i{animation:fxshim 1.3s ease-in-out infinite}
+  .fxin{animation:fxin .38s cubic-bezier(.2,.9,.3,1) both}
+  .sheet.anim.fxo{animation:fxorig .34s cubic-bezier(.2,.9,.25,1)}
+  .glass.fill>.gw{animation:fxrise .7s cubic-bezier(.3,.8,.3,1) var(--d,0s) both}
+  .glass.fill>.gw::after{animation:fxwave .8s linear var(--d,0s) both,fxwavefade .8s ease-out var(--d,0s) both}
+  .btn.fxhold.held{animation:fxpop .35s cubic-bezier(.3,1.6,.5,1)}
+}
+@keyframes fxprog{from{transform:scaleX(.04)}to{transform:scaleX(.92)}}
+@keyframes fxpop{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:none}}
+@keyframes fxshim{0%{background-position:100% 0}100%{background-position:-120% 0}}
+@keyframes fxin{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes fxorig{from{opacity:.2;transform:scale(.55)}to{opacity:1;transform:none}}
+@keyframes fxrise{from{transform:translate3d(0,101%,0)}to{transform:none}}
+@keyframes fxwave{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@keyframes fxwavefade{0%{opacity:1}75%{opacity:1}100%{opacity:0}}
 </style>
 <style>
 html{background:#070508}
@@ -1480,7 +1522,7 @@ function searchListHTML(){
     let web="";
     if(q.length>=2){
       if(sheet.web&&sheet.webQ===q){web=`<div class="sec-l">Open Food Facts online</div>`+(sheet.web.length?`<ul class="flist">${listCache.web.map((f,i)=>foodRow(f,i,"web")).join("")}</ul>`:`<p class="hint">Online nichts gefunden für «${esc(sheet.q)}».</p>`)}
-      else web=`<button class="btn ghost" type="button" data-web="1" style="width:100%;margin-top:8px" ${sheet.webBusy?"disabled":""}>${sheet.webBusy?"Suche bei Open Food Facts …":"🌍 Online bei Open Food Facts suchen"}</button>${sheet.webErr?`<p class="err" style="margin:6px 0 0">${esc(sheet.webErr)}</p>`:""}`;
+      else web=`<button class="btn ghost" type="button" data-web="1" style="width:100%;margin-top:8px" ${sheet.webBusy?"disabled":""}>${sheet.webBusy?"Suche bei Open Food Facts …":"🌍 Online bei Open Food Facts suchen"}</button>${sheet.webBusy?skelHTML(3):""}${sheet.webErr?`<p class="err" style="margin:6px 0 0">${esc(sheet.webErr)}</p>`:""}`;
     }
     h+=(all.length?`<ul class="flist">${all.map(x=>foodRow(...x)).join("")}</ul>`:`<p class="hint">Nichts in der App gefunden für «${esc(sheet.q)}».</p>`)+(sn.length?`<p class="hint" style="margin:6px 0 0;font-size:12px">🇨🇭 = offizielle Werte der Schweizer Nährwertdatenbank (BLV)</p>`:"")+web;
     if(false)h+=all.length?`<ul class="flist">${all.map(x=>foodRow(...x)).join("")}</ul>`:`<p class="hint">Nichts gefunden für «${esc(sheet.q)}». ${sample?"Probiere den Tab <b>KI</b> oder erfasse":"Erfasse"} es unter <b>Eigene</b>.</p>`;
@@ -2609,7 +2651,7 @@ function fridgeHTML(){
     h+=`<div class="gcard"><b>KI-Rezept aus deinem Kühlschrank</b><p class="hint" style="margin:2px 0 8px">Die KI kombiniert nur deine Zutaten plus Basics wie Öl, Zwiebel und Gewürze. Die Nährwerte rechnet Plumergy aus deiner Datenbank.</p>
       <div class="seg" id="aiGoal"><button type="button" data-ag="cut" class="${(ai.goal||sheet.mode)==="cut"?"on":""}">Zum Abnehmen</button><button type="button" data-ag="bulk" class="${(ai.goal||sheet.mode)==="bulk"?"on":""}">Zum Aufbauen</button></div>
       <input class="inp" id="aiWish" placeholder="Wunsch (optional), z.B. schnell, scharf, Frühstück" value="${esc(ai.wish||"")}" style="margin-top:8px">
-      <button class="btn" id="aiGen" type="button" style="width:100%;margin-top:10px" ${ai.busy?"disabled":""}>${ai.busy?"KI kocht …":"Rezept erfinden"}</button>
+      <button class="btn" id="aiGen" type="button" style="width:100%;margin-top:10px" ${ai.busy?"disabled":""}>${ai.busy?"KI kocht …":"Rezept erfinden"}</button>${ai.busy?skelHTML(2,"card"):""}
       ${ai.err?`<p class="err" style="margin:6px 0 0">${esc(ai.err)}</p>`:""}
       ${ai.rec?aiRecipeHTML(ai.rec):""}</div>`;
   }
@@ -2987,7 +3029,7 @@ document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("#
 let toastT;
 function toast(msg){
   let el=document.getElementById("toast");
-  if(!el){el=document.createElement("div");el.id="toast";el.setAttribute("role","status");el.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:20;max-width:90%;text-align:center";document.body.appendChild(el)}
+  if(!el){el=document.createElement("div");el.id="toast";el.setAttribute("role","status");el.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:20;max-width:90%;text-align:center;pointer-events:none";document.body.appendChild(el)}
   el.textContent=msg;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,1800);
 }
 
@@ -4775,7 +4817,7 @@ function wzHTML(){
   if(st.k==="sum"){const L=(k,v)=>{const s=WZ.find(x=>x.k===k);const o=s&&s.o&&s.o.find(x=>x[0]===String(v));return o?o[2]:v};
     h+=`<div class="gcard wzsum">${[["Ziel",L("goal",a.goal),0],["Erfahrung",L("lvl",a.lvl),1],["Tage",L("days",a.days),2],["Zeit",L("min",a.min),3],["Ort",L("eq",a.eq),4],["Betonung",(a.focus||[]).join(", ")||"ausgewogen",5],["Lieblingsübungen",[...a.fav.map(x=>exOf(x)[1]),...txtList(a.favTxt)].join(", ")||"–",6],["Beschwerden",[...a.inj.map(x=>({knie:"Knie",ruecken:"Rücken",schulter:"Schulter",handgelenk:"Handgelenk",ellbogen:"Ellbogen"}[x])),...txtList(a.avoidTxt)].join(", ")||"keine",7]].map(([k,v,i])=>`<button type="button" class="wzrow" data-wzgo="${i}"><span>${k}</span><b>${esc(v)}</b><em>›</em></button>`).join("")}</div>
     ${W.err?`<p class="err" style="margin:0">${esc(W.err)}</p>`:""}
-    ${sample?`<button class="btn" type="button" data-wzgen="ki" ${W.busy?"disabled":""}>${W.busy?"KI erstellt deinen Plan …":"✨ Plan mit KI erstellen"}</button><button class="btn ghost" type="button" data-wzgen="regel" ${W.busy?"disabled":""}>Ohne KI erstellen (sofort)</button>`:`<button class="btn" type="button" data-wzgen="regel">✨ Plan erstellen</button><p class="hint" style="margin:0">Mit einem KI-Schlüssel (Profil → Einstellungen) kann die KI zusätzlich Lieblingsübungen einbauen, die Plumergy noch nicht kennt.</p>`}`}
+    ${sample?`<button class="btn" type="button" data-wzgen="ki" ${W.busy?"disabled":""}>${W.busy?"KI erstellt deinen Plan …":"✨ Plan mit KI erstellen"}</button>${W.busy?skelHTML(3,"card"):""}<button class="btn ghost" type="button" data-wzgen="regel" ${W.busy?"disabled":""}>Ohne KI erstellen (sofort)</button>`:`<button class="btn" type="button" data-wzgen="regel">✨ Plan erstellen</button><p class="hint" style="margin:0">Mit einem KI-Schlüssel (Profil → Einstellungen) kann die KI zusätzlich Lieblingsübungen einbauen, die Plumergy noch nicht kennt.</p>`}`}
   const need=WZ[W.i].o&&!WZ[W.i].multi&&!a[WZ[W.i].k];
   h+=`<div class="btnrow" style="display:flex;gap:8px;margin-top:4px">${W.i>0?`<button class="btn ghost" type="button" data-wznav="-1" style="flex:1">‹ Zurück</button>`:`<button class="btn ghost" type="button" data-wzclose="1" style="flex:1">Abbrechen</button>`}${st.k!=="sum"?`<button class="btn" type="button" data-wznav="1" style="flex:2" ${need?"disabled":""}>Weiter ›</button>`:""}</div>`;
   return h;
@@ -4913,9 +4955,10 @@ const EX_HOW={
 const WARMUP="5 Minuten locker bewegen (Velo, Laufband, Treppe oder Hampelmann). Dann Armkreisen, Hüftkreisen und 10 Kniebeugen ohne Gewicht. Bei der ersten Übung 1–2 leichte Sätze mit etwa der Hälfte des Gewichts.";
 
 /* ---- Neu in Plumergy ---- */
-const APP_VER="2026-11-01";
+const APP_VER="2026-12-22";
 /* NEWS: [Version, Emoji, Titel, Text] – neuste zuerst. Gezeigt wird alles, was neuer ist als die zuletzt gesehene Version. */
 const NEWS=[
+ ["2026-12-22","✨","Flüssigere Bedienung","Auswahl-Pillen gleiten, Wassergläser füllen sich mit einer Welle, Fenster öffnen sich aus dem angetippten Knopf, KI-Knöpfe zeigen einen Ladebalken und ein ✓, und Löschen geht neu mit Gedrückthalten statt doppeltem Tippen."],
  ["2026-11-01","🌴","Ferienmodus","Unter Profil → Ferienmodus trägst du deine Ferien ein: Streaks und Fasten pausieren statt zu brechen, dein Ziel geht auf Erhaltung und die Tagesquests werden locker."],
  ["2026-11-01","🍜","Essen in Malaysia & Thailand","Im Take-away-Kompass gibt es neu «Ferien Asien»: Nasi Lemak, Pad Thai, Satay, Tom Yum und mehr mit einem Tipp per KI schätzen, dazu Früchte, Reis und Poulet mit Schweizer Nährwerten."],
  ["2026-11-01","🎄","Weihnachtsmarkt-Kompass","Marroni, Bratwurst, Raclette, Glühwein, Crêpes und Biber mit Kalorien und Tipps. Unter Kochen → Take-away-Kompass → Weihnachtsmarkt."],
@@ -5263,6 +5306,92 @@ else if(getGemKey()){sample=geminiSampleFactory(getGemKey());sampleImages=true;}
 setTimeout(markReady,(window.claude&&claude.use)?3000:300);
 </script>
 
+<script>
+
+/* ---- Mikro-Animationen: gleitende Pille, Halten zum Löschen, Ladebalken-Knopf, Skeleton, Menü aus dem Knopf, Wasser-Welle ---- */
+function skelHTML(n,kind){return `<div class="sk ${kind||""}" aria-hidden="true">${"<i></i>".repeat(n||3)}</div>`}
+(function(){
+  const RM=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // 4) Tap pill glide
+  const segPos=new Map();
+  const segKey=s=>s.id||[...s.querySelectorAll(":scope>button")].map(b=>b.textContent.trim().slice(0,12)).join("|");
+  function placeSeg(s,fresh){
+    let p=s.querySelector(":scope>.segpill");if(!p){p=document.createElement("i");p.className="segpill";s.prepend(p);s.classList.add("fxp")}
+    const on=s.querySelector(":scope>button.on");if(!on||!on.offsetWidth){p.style.opacity="0";return}
+    const r={l:on.offsetLeft,t:on.offsetTop,w:on.offsetWidth,h:on.offsetHeight},k=segKey(s),prev=segPos.get(k);
+    const set=x=>{p.style.left=x.l+"px";p.style.top=x.t+"px";p.style.width=x.w+"px";p.style.height=x.h+"px";p.style.opacity="1"};
+    const go=v=>{if(p.classList.contains("go")!==v)p.classList.toggle("go",v)};
+    if(fresh&&prev&&(prev.l!==r.l||prev.w!==r.w)){go(false);set(prev);void p.offsetWidth;go(true);set(r)}
+    else{go(!fresh);set(r)}
+    segPos.set(k,r);
+  }
+  // 6) Button to progress
+  const loadKeys=new Set();
+  const btnKey=b=>b.id?"#"+b.id:Object.keys(b.dataset).filter(k=>!k.startsWith("fx")).map(k=>k+"="+b.dataset[k]).join("&");
+  function scanBtns(root){
+    root.querySelectorAll(".btn").forEach(b=>{
+      const k=btnKey(b);if(!k)return;
+      const busy=b.disabled&&/…\s*$/.test(b.textContent);
+      if(busy){if(!b.classList.contains("fxload"))b.classList.add("fxload");loadKeys.add(k)}
+      else if(loadKeys.has(k)){loadKeys.delete(k);if(RM())return;const t=b.innerHTML;b.classList.add("fxdone");b.innerHTML="✓";setTimeout(()=>{if(b.isConnected){b.classList.remove("fxdone");b.innerHTML=t}},850)}
+    });
+  }
+  // 10) Liquid water
+  let lastWater=null;const fillAt={};
+  function scanWater(){
+    const gl=[...document.querySelectorAll(".glass[data-glass]")];if(!gl.length)return;
+    const n=gl.filter(g=>g.classList.contains("full")).length,now=performance.now();
+    if(lastWater!==null&&n>lastWater&&!RM())for(let i=lastWater;i<n;i++)fillAt[i]=now+(i-lastWater)*80;
+    if(lastWater!==null&&n<lastWater)for(const k in fillAt)if(+k>=n)delete fillAt[k];
+    lastWater=n;
+    gl.forEach((g,i)=>{
+      if(!g.classList.contains("fxw")){const w=document.createElement("i");w.className="gw";g.appendChild(w);g.classList.add("fxw")}
+      const t=fillAt[i];
+      if(t!==undefined&&now-t<760&&g.classList.contains("full")&&!g.classList.contains("fill")){g.style.setProperty("--d",((t-now)/1000).toFixed(3)+"s");g.classList.add("fill");g.addEventListener("animationend",ev=>{if(ev.animationName==="fxrise"){g.classList.remove("fill")}})}
+      else if(t!==undefined&&now-t>=760)delete fillAt[i];
+    });
+  }
+  // 7) Origin-aware sheets
+  let tap=null;
+  document.addEventListener("pointerdown",e=>{tap={x:e.clientX,y:e.clientY,t:Date.now()}},true);
+  function originSheet(sh){
+    if(!tap||Date.now()-tap.t>900||RM())return;const r=sh.getBoundingClientRect();
+    sh.style.transformOrigin=`${Math.max(0,Math.min(r.width,tap.x-r.left))}px ${tap.y-r.top}px`;sh.classList.add("fxo");
+    sh.addEventListener("animationend",()=>{sh.classList.remove("fxo");sh.style.transformOrigin=""},{once:true});
+  }
+  // 2) Hold to confirm
+  const HOLD="button.btn.danger,#gCancel,#pClear";let hold=null;
+  function holdStart(b){holdEnd();b.classList.add("fxhold");void b.offsetWidth;b.classList.add("holding");
+    hold={b,tm:setTimeout(()=>{const id=b.id,vd=b.dataset.vdel;b.classList.remove("holding");b.classList.add("held");try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}
+      setTimeout(()=>{b._fxok=true;b.click();const again=id?document.getElementById(id):vd?document.querySelector("[data-vdel]"):null;if(again&&again.isConnected&&/Wirklich/.test(again.textContent)){again._fxok=true;again.click()}},140);hold=null},1100)}}
+  function holdEnd(){if(!hold)return;clearTimeout(hold.tm);hold.b.classList.remove("holding");hold=null}
+  document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(HOLD);if(b&&!b.disabled)holdStart(b)},true);
+  ["pointerup","touchend"].forEach(ev=>document.addEventListener(ev,()=>{if(hold&&!hold.b.classList.contains("held"))holdEnd()},true));
+  document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(HOLD))e.preventDefault()},true);
+  document.addEventListener("pointermove",e=>{if(!hold)return;const r=hold.b.getBoundingClientRect();if(e.clientX<r.left-24||e.clientX>r.right+24||e.clientY<r.top-24||e.clientY>r.bottom+24)holdEnd()},true);
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(HOLD);if(!b)return;if(b._fxok){b._fxok=false;return}if(e.detail===0)return;
+    e.preventDefault();e.stopImmediatePropagation();if(!b.classList.contains("held")&&typeof toast==="function"&&!b._fxhint){b._fxhint=1;toast("Zum Bestätigen gedrückt halten")}},true);
+  // Beobachter
+  function scan(root){
+    (root.querySelectorAll?root:document).querySelectorAll(".seg").forEach(s=>{if(!s._fx){s._fx=1;placeSeg(s,true)}});
+    scanBtns(root.querySelectorAll?root:document);scanWater();
+    (root.querySelectorAll?root:document).querySelectorAll(".sheet.anim:not(._fxs)").forEach(sh=>{sh.classList.add("_fxs");originSheet(sh)});
+  }
+  const mo=new MutationObserver(ms=>{
+    let any=false;
+    for(const m of ms){
+      if(m.type==="attributes"){const s=m.target.parentElement;if(s&&s.classList&&s.classList.contains("seg")&&s._fx)placeSeg(s,false);if(m.target.classList&&m.target.classList.contains("btn"))any=true;continue}
+      any=true;
+      // 5) Skeleton handoff: Inhalt, der einen Platzhalter ersetzt, gleitet herein
+      const hadSk=[...m.removedNodes].some(n=>n.nodeType===1&&(n.classList.contains("sk")||n.querySelector&&n.querySelector(".sk")));
+      if(hadSk&&!RM()){let i=0;[...m.addedNodes].forEach(n=>{if(n.nodeType!==1)return;const items=n.matches&&n.matches("li,.gcard")?[n]:[...(n.querySelectorAll?n.querySelectorAll("li.fi,.flist>li,.gcard,.wzexr"):[])];items.slice(0,14).forEach(el=>{el.classList.add("fxin");el.style.animationDelay=(i++*35)+"ms"})})}
+    }
+    if(any)scan(document);
+  });
+  function boot(){scan(document);mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class","disabled"]});addEventListener("resize",()=>document.querySelectorAll(".seg").forEach(s=>s._fx&&placeSeg(s,false)))}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>
