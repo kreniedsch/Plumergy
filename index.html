@@ -1463,7 +1463,7 @@ document.getElementById("app").addEventListener("click",e=>{
   if(t.id==="mAdd"){openMeasure();return}
   if(t.id==="actAdd"){openActivity();return}
   if(t.id==="openCalc"){openSettings();setTimeout(()=>{const e=document.getElementById("pSex");if(e)e.scrollIntoView({block:"center"})},250);return}
-  if(t.dataset.r){wRange=+t.dataset.r;render();return}
+  if(t.dataset.r&&!t.dataset.act){wRange=+t.dataset.r;render();return}
   if(t.dataset.glass!==undefined){const d=getDay(selDate);const i=+t.dataset.glass;d.water=(d.water===i+1)?i:i+1;persist("d-"+selDate);render();return}
   if(t.dataset.day){selDate=t.dataset.day;render();return}
   if(t.dataset.id){openEdit(t.dataset.meal,t.dataset.id);return}
@@ -5316,8 +5316,8 @@ function skelHTML(n,kind){return `<div class="sk ${kind||""}" aria-hidden="true"
   const segPos=new Map();
   const segKey=s=>s.id||[...s.querySelectorAll(":scope>button")].map(b=>b.textContent.trim().slice(0,12)).join("|");
   function placeSeg(s,fresh){
-    let p=s.querySelector(":scope>.segpill");if(!p){p=document.createElement("i");p.className="segpill";s.prepend(p);s.classList.add("fxp")}
-    const on=s.querySelector(":scope>button.on");if(!on||!on.offsetWidth){p.style.opacity="0";return}
+    let p=s.querySelector(":scope>.segpill");if(!p){p=document.createElement("i");p.className="segpill";s.prepend(p)}
+    const on=s.querySelector(":scope>button.on");if(!on||!on.offsetWidth){p.style.opacity="0";if(s.classList.contains("fxp"))s.classList.remove("fxp");return}if(!s.classList.contains("fxp"))s.classList.add("fxp");
     const r={l:on.offsetLeft,t:on.offsetTop,w:on.offsetWidth,h:on.offsetHeight},k=segKey(s),prev=segPos.get(k);
     const set=x=>{p.style.left=x.l+"px";p.style.top=x.t+"px";p.style.width=x.w+"px";p.style.height=x.h+"px";p.style.opacity="1"};
     const go=v=>{if(p.classList.contains("go")!==v)p.classList.toggle("go",v)};
@@ -5326,15 +5326,17 @@ function skelHTML(n,kind){return `<div class="sk ${kind||""}" aria-hidden="true"
     segPos.set(k,r);
   }
   // 6) Button to progress
-  const loadKeys=new Set();
+  const loadKeys=new Map();
   const btnKey=b=>b.id?"#"+b.id:Object.keys(b.dataset).filter(k=>!k.startsWith("fx")).map(k=>k+"="+b.dataset[k]).join("&");
   function scanBtns(root){
-    root.querySelectorAll(".btn").forEach(b=>{
+    const now=Date.now(),seen=new Set();
+    document.querySelectorAll(".btn").forEach(b=>{
       const k=btnKey(b);if(!k)return;
       const busy=b.disabled&&/…\s*$/.test(b.textContent);
-      if(busy){if(!b.classList.contains("fxload"))b.classList.add("fxload");loadKeys.add(k)}
-      else if(loadKeys.has(k)){loadKeys.delete(k);if(RM())return;const t=b.innerHTML;b.classList.add("fxdone");b.innerHTML="✓";setTimeout(()=>{if(b.isConnected){b.classList.remove("fxdone");b.innerHTML=t}},850)}
+      if(busy){if(!b.classList.contains("fxload"))b.classList.add("fxload");loadKeys.set(k,{gone:null});seen.add(k)}
+      else if(loadKeys.has(k)){const v=loadKeys.get(k);loadKeys.delete(k);seen.add(k);if(RM()||(v.gone&&now-v.gone>2500))return;const t=b.innerHTML;b.classList.add("fxdone");b.innerHTML="✓";setTimeout(()=>{if(b.isConnected){b.classList.remove("fxdone");b.innerHTML=t}},850)}
     });
+    loadKeys.forEach((v,k)=>{if(!seen.has(k)){if(!v.gone)v.gone=now;else if(now-v.gone>2500)loadKeys.delete(k)}});
   }
   // 10) Liquid water
   let lastWater=null;const fillAt={};
